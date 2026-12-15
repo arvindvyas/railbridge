@@ -6,7 +6,7 @@ RailBridge is a set of instructions (skills) for Claude Code. It has no server, 
 
 ## What happens on your machine
 
-When you use RailBridge, Claude Code reads files in the project you have open (such as `Gemfile.lock`, `config/` and your code), may run your test suite and Rails' own check and update tasks after asking you, and writes `UPGRADE_PLAN.md` and a deprecation log under `tmp/` in your project. RailBridge stores nothing anywhere else.
+When you use RailBridge, Claude Code reads files in the project you have open (such as the app's lockfile, `config/` and your code), may run your test suite and Rails' own check and update tasks after asking you, and writes `UPGRADE_PLAN.md` and a deprecation log under `tmp/` in your project. RailBridge stores nothing anywhere else.
 
 ## What is sent over the network
 

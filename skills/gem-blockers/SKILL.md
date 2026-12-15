@@ -1,6 +1,6 @@
 ---
 name: gem-blockers
-description: Find the gems in a Rails app's Gemfile.lock that block moving to a given Rails version, and what to do about each one (upgrade, replace or remove). Use when the user asks which gems block a Rails upgrade, whether a gem supports Rails X, or why updating Rails fails to resolve.
+description: Find the gems in a Rails app's lockfile that block moving to a given Rails version, and what to do about each one (upgrade, replace or remove). Use when the user asks which gems block a Rails upgrade, whether a gem supports Rails X, or why updating Rails fails to resolve.
 argument-hint: "[target Rails version, e.g. 7.2]"
 ---
 
@@ -8,11 +8,11 @@ argument-hint: "[target Rails version, e.g. 7.2]"
 
 ## 1. Pick the target
 
-Use the version the user gave. If they gave none, take the Rails version locked in `Gemfile.lock` (the `rails` or `railties` entry) and use the next release after it: the next minor version, except after 4.2, 5.2, 6.1 and 7.2, where the next release is the next major version (5.0, 6.0, 7.0, 8.0). Treat a target like 7.2 as 7.2.0.
+Use the version the user gave. If they gave none, take the Rails version locked in the app's lockfile (the `rails` or `railties` entry) and use the next release after it: the next minor version, except after 4.2, 5.2, 6.1 and 7.2, where the next release is the next major version (5.0, 6.0, 7.0, 8.0). Treat a target like 7.2 as 7.2.0.
 
 ## 2. Read the lockfile
 
-Read `Gemfile.lock` yourself. Its layout:
+Read the app's lockfile (the file next to the gem list that records exact versions) yourself. Its layout:
 
 - Sections start at a line with no indent: `GEM`, `GIT`, `PATH`, `PLATFORMS`, `DEPENDENCIES`, `RUBY VERSION`, and a last section with the tool version that wrote the file.
 - Under `specs:` in `GEM`, `GIT` and `PATH`, a line indented by **4 spaces** is a locked gem and its version, for example `devise (4.7.3)`. A platform suffix such as `nokogiri (1.15.0-arm64-darwin)` is the version 1.15.0.
@@ -57,4 +57,4 @@ Start with the target, the locked Rails and Ruby versions, and how many gems blo
 |---|---|---|---|---|
 | devise | 4.7.3 | railties < 6.2 | upgrade to 4.9.0 or later | S |
 
-Then the order to do them in (gems that unblock others first), and anything you could not check without the web. Do not edit the Gemfile unless asked.
+Then the order to do them in (gems that unblock others first), and anything you could not check without the web. Do not edit the app's gem list unless asked.

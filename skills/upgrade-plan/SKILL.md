@@ -14,10 +14,10 @@ The target is the Rails version the user gave. If they gave none, plan to the ne
 
 Collect facts, and keep the file and line for every claim the plan makes.
 
-- **Versions**: Rails and Ruby from `Gemfile.lock` (`rails (x.y.z)`, `RUBY VERSION`), `.ruby-version`, `.tool-versions`, `Dockerfile`, CI config. Note mismatches.
+- **Versions**: Rails and Ruby from the app's lockfile (`rails (x.y.z)`, `RUBY VERSION`), `.ruby-version`, `.tool-versions`, `Dockerfile`, CI config. Note mismatches.
 - **Defaults**: `config.load_defaults` in `config/application.rb`, and whether `config/initializers/new_framework_defaults*.rb` exists (a half-finished earlier upgrade).
 - **Autoloader**: `config.autoloader = :classic` or no Zeitwerk means Rails 7.0+ is blocked until it moves to Zeitwerk. When the app can boot, run Rails' Zeitwerk check task.
-- **Gems**: follow the `gem-blockers` skill in this plugin for the target version, or read `Gemfile.lock` for gems that pin `rails`, `railties`, `activerecord`, `activesupport`, `actionpack` or `activemodel`.
+- **Gems**: follow the `gem-blockers` skill in this plugin for the target version, or read the app's lockfile for gems that pin `rails`, `railties`, `activerecord`, `activesupport`, `actionpack` or `activemodel`.
 - **Frontend**: Sprockets, Webpacker, jsbundling, importmap, Propshaft, Vite.
 - **Tests**: what runs (`spec/` or `test/`), how big it is, whether CI is green. Without a passing suite the first phase is getting one.
 - **Deprecations**: search `log/test.log` and recent CI output for `DEPRECATION WARNING`, and count them by message.
@@ -73,4 +73,4 @@ What was read: files in this app, and the guides/changelogs checked (with URLs),
 
 ## 4. Finish
 
-Tell the user the hop count, the biggest blocker, and anything you could not check (for example, the app would not boot, or no web access). Do not start changing the Gemfile or code unless they ask.
+Tell the user the hop count, the biggest blocker, and anything you could not check (for example, the app would not boot, or no web access). Do not start changing the app's gem list or code unless they ask.
