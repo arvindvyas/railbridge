@@ -30,6 +30,15 @@ What breaks going from 7.0 to 7.1?
 
 RailBridge does not change your Gemfile or code unless you ask. Plans say which sources were checked; the version notes come from the official Rails upgrade guide.
 
+## What it runs, reads, writes and fetches
+
+RailBridge has no MCP server, no hooks and no telemetry. It sends nothing to the author, and stores no data of its own.
+
+- **Reads** files in your project: `Gemfile`, `Gemfile.lock`, `config/`, `app/`, `lib/`, test files and `log/*.log`.
+- **Runs** on your machine, through Claude Code's normal permission prompts: `ruby skills/gem-blockers/scripts/gem_blockers.rb` (bundled, reads only `Gemfile.lock`, no network), your test suite (`bin/rails test` or `bundle exec rspec`), `bin/rails zeitwerk:check`, and `gem list --remote` when checking newer gem versions.
+- **Writes** `UPGRADE_PLAN.md` in your project root and, during a deprecation sweep, `tmp/deprecations.log`. It edits code only when you ask for fixes.
+- **Fetches** public pages only, with Claude's own web tools, when they are available: `guides.rubyonrails.org` (upgrade guide and release notes), `rubygems.org` (gem versions and dependencies, so the names of your gems are sent there), and the public GitHub pages or changelogs of the gems in your lockfile. Nothing from your code is sent.
+
 ## Install
 
 Test locally:
