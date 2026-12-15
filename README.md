@@ -6,21 +6,21 @@ RailBridge helps Claude Code upgrade Ruby on Rails apps safely, one minor versio
 
 | Skill | Use it for |
 |---|---|
-| `/railbridge:upgrade-plan [version]` | Writes `UPGRADE_PLAN.md`: hops, blocking gems, code changes, framework defaults and risks for your app. |
+| `upgrade-plan` | Writes `UPGRADE_PLAN.md`: hops, blocking gems, code changes, framework defaults and risks for your app. |
 | `gem-blockers` | "Which gems block Rails 7.2?" Checks every locked gem's Rails dependency against the target and finds the fix (upgrade, replace, remove). |
 | `deprecation-sweep` | Runs your suite, groups `DEPRECATION WARNING`s, and fixes the ones in your code on your current version. |
 | `rails-upgrade-knowledge` | What changes at each hop from Rails 5.2 to 8.1, with Ruby minimums and what to search for. |
 
-Skills load on their own when you ask about a Rails upgrade; you can also call them by name.
+Claude picks the right skill when you ask about a Rails upgrade; you can also ask for one by name.
 
 ## Examples
 
-```
-/railbridge:upgrade-plan 8.0
-Which gems block the next Rails version?
-Fix the deprecation warnings in the models before we move to 7.2
-What breaks going from 7.0 to 7.1?
-```
+Ask Claude, in a Rails app:
+
+- "Plan our upgrade to Rails 8.0" (or call the upgrade-plan skill as /railbridge:upgrade-plan with a version)
+- "Which gems block the next Rails version?"
+- "Fix the deprecation warnings in the models before we move to 7.2"
+- "What breaks going from 7.0 to 7.1?"
 
 ## Requirements
 
@@ -40,7 +40,7 @@ RailBridge is only instructions for Claude, written as skills. It has no server 
 
 ## Status
 
-Submitted to the Claude plugin directory. Until it is listed, you can load this folder as a local plugin in Claude Code.
+Submitted to the Claude plugin directory.
 
 ## License
 
