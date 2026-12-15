@@ -13,7 +13,7 @@ When you use RailBridge, Claude Code reads files in the project you have open (s
 Only when Claude's web tools are available, RailBridge asks Claude to read public pages:
 
 - The Rails Guides site: the Rails upgrade guide and release notes.
-- The RubyGems website: versions and dependencies of the gems in your lockfile. The names of those gems are sent in the request.
+- The public Ruby gem index: versions and dependencies of the gems in your lockfile. The names of those gems are sent in the request.
 - Public source pages and changelogs of those gems.
 
 No source code, secrets or personal data from your project is sent by RailBridge. Your conversation with Claude is handled under Anthropic's own terms and privacy policy.

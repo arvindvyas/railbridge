@@ -39,7 +39,7 @@ The lockfile shows only the **locked** versions. A gem that blocks the target th
 
 In order, stop at the first that answers it:
 
-1. **Newer release**: look up the gem's versions on the RubyGems website, and the dependencies of the newest ones. Note the lowest version that allows the target, and whether it also needs a newer Ruby.
+1. **Newer release**: look up the gem's published versions on the public Ruby gem index, and the dependencies of the newest ones. Note the lowest version that allows the target, and whether it also needs a newer Ruby.
 2. **Project status**: the gem's changelog or source repository: last release date, open issues about the target Rails version, an archived repository.
 3. **Replacement**: when the gem is abandoned, name the usual replacement and what moving costs (for example, `paperclip` → Active Storage, `webpacker` → `jsbundling-rails` or `shakapacker`, `sass-rails` → `dartsass-rails` or `cssbundling-rails`).
 4. **Remove**: whether the app still uses it: search `app/`, `lib/` and `config/` for its constants and helpers.
@@ -55,6 +55,6 @@ Start with the target, the locked Rails and Ruby versions, and how many gems blo
 
 | Gem | Locked | Requirement | Fix | Effort |
 |---|---|---|---|---|
-| devise | 4.7.3 | railties < 6.2 | upgrade to 4.9.0 or later | S |
+| devise | 4.7.3 | railties < 6.2 | move to 4.9.0 or later | S |
 
 Then the order to do them in (gems that unblock others first), and anything you could not check without the web. Do not edit the app's gem list unless asked.
