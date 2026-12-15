@@ -34,7 +34,7 @@ RailBridge does not change your gem list or code unless you ask. Plans say which
 RailBridge is only instructions for Claude, written as skills. It has no server and no telemetry, sends nothing to the author, and stores no data of its own.
 
 - **Reads** files in your project: the gem list and its lockfile, `config/`, `app/`, `lib/`, test files and `log/*.log`.
-- **Runs** on your machine, only when Claude Code asks you first: your test suite and Rails' own check and update tasks. The gem check is done by Claude reading the app's lockfile; nothing extra is downloaded or run for it.
+- **Runs** on your machine, only when Claude Code asks you first: your test suite and Rails' own check and update tasks. The gem check is done by Claude reading the app's lockfile, with nothing extra fetched or run for it.
 - **Writes** `UPGRADE_PLAN.md` in your project root and, during a deprecation sweep, `tmp/deprecations.log`. It edits code only when you ask for fixes.
 - **Fetches** public pages only, with Claude's own web tools, when they are available: `guides.rubyonrails.org` (upgrade guide and release notes), `rubygems.org` (gem versions and dependencies, so the names of your gems are sent there), and the public GitHub pages or changelogs of the gems in your lockfile. Nothing from your code is sent.
 
