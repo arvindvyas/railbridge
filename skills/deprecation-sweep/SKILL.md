@@ -12,7 +12,7 @@ Fix deprecations while the app is still on its current version, where they are o
 Prefer real output over guessing from code:
 
 1. Make sure warnings are shown: in `config/environments/test.rb`, `config.active_support.deprecation = :stderr` (or `:log`). Do not switch to `:raise` without asking; it can turn a green suite red at once.
-2. Run the suite, or the part the user names, and capture output: `bin/rails test 2>&1 | tee tmp/deprecations.log` or `bundle exec rspec 2>&1 | tee tmp/deprecations.log`.
+2. Run the app's test suite (Minitest or RSpec, whichever the app uses), or the part the user names, and keep its full output, including warnings, in a log file under `tmp/` so it can be grouped.
 3. Also read `log/test.log` and `log/development.log` if present.
 4. Group by message (strip the "called from" part) and count. Keep one call site per group with its file and line.
 

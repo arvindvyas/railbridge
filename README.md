@@ -25,27 +25,22 @@ What breaks going from 7.0 to 7.1?
 ## Requirements
 
 - A Rails app with a `Gemfile.lock`.
-- Ruby on your PATH, for the gem check (it uses only the standard library, so the app's bundle does not need to install).
 - A test suite helps a lot: the plan and the deprecation sweep use it.
 
 RailBridge does not change your Gemfile or code unless you ask. Plans say which sources were checked; the version notes come from the official Rails upgrade guide.
 
 ## What it runs, reads, writes and fetches
 
-RailBridge has no MCP server, no hooks and no telemetry. It sends nothing to the author, and stores no data of its own.
+RailBridge is only instructions for Claude, written as skills. It has no server and no telemetry, sends nothing to the author, and stores no data of its own.
 
 - **Reads** files in your project: `Gemfile`, `Gemfile.lock`, `config/`, `app/`, `lib/`, test files and `log/*.log`.
-- **Runs** on your machine, through Claude Code's normal permission prompts: a short Ruby snippet written out in the gem-blockers skill (reads only `Gemfile.lock`, standard library only, no network), your test suite (`bin/rails test` or `bundle exec rspec`), `bin/rails zeitwerk:check`, and `gem list --remote` when checking newer gem versions.
+- **Runs** on your machine, only when Claude Code asks you first: your test suite and Rails' own check and update tasks. The gem check is done by Claude reading `Gemfile.lock`; nothing extra is downloaded or run for it.
 - **Writes** `UPGRADE_PLAN.md` in your project root and, during a deprecation sweep, `tmp/deprecations.log`. It edits code only when you ask for fixes.
 - **Fetches** public pages only, with Claude's own web tools, when they are available: `guides.rubyonrails.org` (upgrade guide and release notes), `rubygems.org` (gem versions and dependencies, so the names of your gems are sent there), and the public GitHub pages or changelogs of the gems in your lockfile. Nothing from your code is sent.
 
-## Install
+## Status
 
-Test locally:
-
-```bash
-claude --plugin-dir path/to/railbridge
-```
+Submitted to the Claude plugin directory. Until it is listed, you can load this folder as a local plugin in Claude Code.
 
 ## License
 

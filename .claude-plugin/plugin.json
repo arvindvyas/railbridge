@@ -1,7 +1,7 @@
 {
   "name": "railbridge",
   "displayName": "RailBridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Plan and carry out Rails upgrades one minor version at a time: an upgrade plan for your app, the gems that block the next version, and a deprecation sweep with fixes.",
   "author": {
     "name": "Arvind",
@@ -14,8 +14,7 @@
     "upgrade",
     "migration",
     "gems",
-    "deprecations",
-    "bundler"
+    "deprecations"
   ],
   "homepage": "https://github.com/arvindvyas/railbridge",
   "repository": "https://github.com/arvindvyas/railbridge",

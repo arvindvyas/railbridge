@@ -1,142 +1,60 @@
 ---
 name: gem-blockers
-description: Find the gems in a Rails app's Gemfile.lock that block moving to a given Rails version, and what to do about each one (upgrade, replace or remove). Use when the user asks which gems block a Rails upgrade, whether a gem supports Rails X, or why bundle update rails fails.
+description: Find the gems in a Rails app's Gemfile.lock that block moving to a given Rails version, and what to do about each one (upgrade, replace or remove). Use when the user asks which gems block a Rails upgrade, whether a gem supports Rails X, or why updating Rails fails to resolve.
 argument-hint: "[target Rails version, e.g. 7.2]"
 ---
 
 # Gems that block a Rails version
 
-## 1. Run the lockfile check
+## 1. Pick the target
 
-From the app's root, run this with Ruby, passing the lockfile and the target version (leave the version out for the next one). It needs only Ruby's standard library, not the app's bundle, and makes no network calls:
+Use the version the user gave. If they gave none, take the Rails version locked in `Gemfile.lock` (the `rails` or `railties` entry) and use the next release after it: the next minor version, except after 4.2, 5.2, 6.1 and 7.2, where the next release is the next major version (5.0, 6.0, 7.0, 8.0). Treat a target like 7.2 as 7.2.0.
 
-```bash
-ruby - Gemfile.lock 7.2 <<'RUBY'
-require "rubygems"
+## 2. Read the lockfile
 
-RAILS_COMPONENTS = %w[
-  rails railties activerecord activesupport actionpack actionview activemodel
-  activejob actionmailer actioncable activestorage actiontext actionmailbox
-].freeze
+Read `Gemfile.lock` yourself. Its layout:
 
-lock_path = ARGV[0] || "Gemfile.lock"
-abort "No lockfile at #{lock_path}" unless File.exist?(lock_path)
+- Sections start at a line with no indent: `GEM`, `GIT`, `PATH`, `PLATFORMS`, `DEPENDENCIES`, `RUBY VERSION`, and a last section with the tool version that wrote the file.
+- Under `specs:` in `GEM`, `GIT` and `PATH`, a line indented by **4 spaces** is a locked gem and its version, for example `devise (4.7.3)`. A platform suffix such as `nokogiri (1.15.0-arm64-darwin)` is the version 1.15.0.
+- The lines indented by **6 spaces** under it are that gem's own dependencies, with their version requirements, for example `railties (>= 4.1.0, < 6.2)`. A dependency with no brackets has no requirement.
 
-specs = {}     # name => version string
-deps = {}      # name => [[dep_name, [requirement strings]]]
-ruby_version = nil
-bundled_with = nil
-section = nil
-current = nil
+Collect, for every locked gem that is not itself part of Rails, each dependency on a Rails component: `rails`, `railties`, `activerecord`, `activesupport`, `actionpack`, `actionview`, `activemodel`, `activejob`, `actionmailer`, `actioncable`, `activestorage`, `actiontext`, `actionmailbox`.
 
-File.foreach(lock_path) do |line|
-  line = line.chomp
-  if line =~ /\A[A-Z]/
-    section = line.strip
-    next
-  end
+## 3. Compare each requirement with the target
 
-  case section
-  when "GEM", "GIT", "PATH"
-    if (m = line.match(/\A {4}([^\s(]+) \(([^)]+)\)\z/))
-      # gem line, e.g. "    devise (4.9.3)" or "    nokogiri (1.16.0-arm64-darwin)"
-      name = m[1]
-      version = m[2].split("-").first
-      specs[name] = version
-      deps[name] ||= []
-      current = name
-    elsif (m = line.match(/\A {6}([^\s(]+)(?: \(([^)]+)\))?\z/)) && current
-      reqs = m[2] ? m[2].split(",").map(&:strip) : []
-      deps[current] << [m[1], reqs]
-    end
-  when "RUBY VERSION"
-    ruby_version ||= line.strip unless line.strip.empty?
-  when "BUNDLED WITH"
-    bundled_with ||= line.strip unless line.strip.empty?
-  end
-end
+A gem blocks the target when any of its requirements on a Rails component is not met by the target version. Check every part of a requirement (they are joined by commas, and all must hold):
 
-current_rails = specs["rails"] || specs["railties"]
+- `< 6.2` blocks 6.2.0 and anything higher; `<= 7.0.8` blocks 7.1.0.
+- `~> 6.1` means at least 6.1 and below 7.0. `~> 6.1.4` means at least 6.1.4 and below 6.2.
+- `= 6.1.7` blocks every other version.
+- `>= 4.1.0` never blocks an upgrade.
 
-target = ARGV[1]
-if target.nil?
-  abort "No rails or railties in #{lock_path}; pass a target version." unless current_rails
-  seg = Gem::Version.new(current_rails).segments
-  # Last minor version of each major, where the next hop is a new major.
-  last_minor = { 4 => 2, 5 => 2, 6 => 1, 7 => 2 }
-  target = if last_minor[seg[0]] && seg[1].to_i >= last_minor[seg[0]]
-             "#{seg[0] + 1}.0.0"
-           else
-             "#{seg[0]}.#{seg[1].to_i + 1}.0"
-           end
-end
-target = "#{target}.0" if target.count(".") == 1
-target_version = Gem::Version.new(target)
+Compare versions segment by segment as numbers: 7.10 is higher than 7.9.
 
-puts "Lockfile:       #{lock_path}"
-puts "Current Rails:  #{current_rails || 'not found'}"
-puts "Target Rails:   #{target_version}"
-puts "Ruby (locked):  #{ruby_version || 'not recorded'}"
-puts "Bundler:        #{bundled_with || 'not recorded'}"
-puts
+Also note the `RUBY VERSION` line, and check the Ruby version against the target's minimum (see the `rails-upgrade-knowledge` skill in this plugin).
 
-blockers = []
-deps.each do |name, list|
-  next if RAILS_COMPONENTS.include?(name)
+The lockfile shows only the **locked** versions. A gem that blocks the target there may already have a newer release that works.
 
-  list.each do |dep_name, reqs|
-    next unless RAILS_COMPONENTS.include?(dep_name)
-    next if reqs.empty?
-
-    requirement = Gem::Requirement.new(*reqs)
-    next if requirement.satisfied_by?(target_version)
-
-    blockers << [name, specs[name], dep_name, reqs.join(", ")]
-  end
-end
-
-if blockers.empty?
-  puts "No locked gem rejects Rails #{target_version} through a Rails dependency."
-  puts "Still check git/path gems, gems that patch Rails without depending on it, and Ruby requirements."
-else
-  blockers.uniq! { |b| b[0] }
-  width = [blockers.map { |b| b[0].length }.max, 3].max
-  puts "#{blockers.size} gem(s) block Rails #{target_version} at their locked version:"
-  puts
-  puts "#{'Gem'.ljust(width)}  #{'Locked'.ljust(12)}  Requirement"
-  blockers.sort.each do |name, version, dep_name, reqs|
-    puts "#{name.ljust(width)}  #{version.to_s.ljust(12)}  #{dep_name} #{reqs}"
-  end
-  puts
-  puts "A newer release of each may allow it: check rubygems.org before planning a replacement."
-end
-RUBY
-```
-
-It reads the lockfile and lists every locked gem whose dependency on a Rails component (`rails`, `railties`, `activerecord`, `activesupport`, `actionpack`, `actionview`, `activemodel`, `activejob`, `actionmailer`, `actioncable`, `activestorage`, `actiontext`, `actionmailbox`) does not allow the target. It also prints the `RUBY VERSION` and `BUNDLED WITH` lines. With no target it picks the next release: the next minor version, or the next major after 4.2, 5.2, 6.1 and 7.2.
-
-It only sees the **locked** versions. A gem marked blocked may already have a newer release that works.
-
-## 2. For each blocked gem, find the fix
+## 4. For each blocked gem, find the fix
 
 In order, stop at the first that answers it:
 
-1. **Newer release**: `gem list <name> --remote --all` or https://rubygems.org/api/v1/versions/<name>.json; then check that version's dependencies at https://rubygems.org/api/v2/rubygems/<name>/versions/<version>.json. Note the lowest version that allows the target, and whether it also needs a newer Ruby.
-2. **Project status**: the gem's changelog or GitHub repository: last release date, open issues about the target Rails version, an archived repo.
-3. **Replacement**: when the gem is abandoned, name the usual replacement and say what moving costs (for example, `paperclip` → Active Storage, `webpacker` → `jsbundling-rails` or `shakapacker`, `sass-rails` → `dartsass-rails` or `cssbundling-rails`).
-4. **Remove**: whether the app still uses it (`grep -rn` for its constants and helpers in `app/`, `lib/`, `config/`).
+1. **Newer release**: look up the gem's versions on the RubyGems website, and the dependencies of the newest ones. Note the lowest version that allows the target, and whether it also needs a newer Ruby.
+2. **Project status**: the gem's changelog or source repository: last release date, open issues about the target Rails version, an archived repository.
+3. **Replacement**: when the gem is abandoned, name the usual replacement and what moving costs (for example, `paperclip` → Active Storage, `webpacker` → `jsbundling-rails` or `shakapacker`, `sass-rails` → `dartsass-rails` or `cssbundling-rails`).
+4. **Remove**: whether the app still uses it: search `app/`, `lib/` and `config/` for its constants and helpers.
 
-Also check gems the script cannot judge:
-- gems from `git:` or `path:` sources in the Gemfile, and forks;
-- gems with **no** Rails dependency that patch Rails internals (search the gem's source for `ActiveRecord::`, `ActionController::` patches);
-- gems whose `required_ruby_version` excludes the Ruby the target Rails needs.
+Also check what the lockfile cannot tell you:
+- gems from `GIT` or `PATH` sections, and forks;
+- gems with **no** Rails dependency that patch Rails internals (look in their source for code that reopens `ActiveRecord` or `ActionController` classes);
+- gems whose required Ruby version excludes the Ruby that the target Rails needs.
 
-## 3. Report
+## 5. Report
 
-A table, worst first:
+Start with the target, the locked Rails and Ruby versions, and how many gems block. Then a table, worst first:
 
 | Gem | Locked | Requirement | Fix | Effort |
 |---|---|---|---|---|
-| devise | 4.7.3 | railties < 7.0 | upgrade to ≥ 4.9.0 | S |
+| devise | 4.7.3 | railties < 6.2 | upgrade to 4.9.0 or later | S |
 
-Then the order to do them in (gems that unblock others first), and anything you could not check offline. Do not edit the Gemfile unless asked.
+Then the order to do them in (gems that unblock others first), and anything you could not check without the web. Do not edit the Gemfile unless asked.

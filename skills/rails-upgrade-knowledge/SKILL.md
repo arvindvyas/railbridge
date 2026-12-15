@@ -11,5 +11,5 @@ the Ruby minimum, the changes the official upgrade guide lists, and what to sear
 How to use it:
 - Read only the hops between the app's current version and its target.
 - For each item, run the search it gives against the app, and report only items that match this app. Do not paste the whole list.
-- The file was checked against https://guides.rubyonrails.org/upgrading_ruby_on_rails.html in December 2026. When you can reach the web, check that guide and the target's release notes (https://guides.rubyonrails.org/<major>_<minor>_release_notes.html) for anything newer, and say which you used.
+- The file was checked against the official Rails upgrade guide (Upgrading Ruby on Rails, on the Rails Guides site) in December 2026. When you can reach the web, check that guide and the target version's release notes for anything newer, and say which you used.
 - The app's own deprecation warnings on its current version beat any list: run the suite and read them (see the `deprecation-sweep` skill).

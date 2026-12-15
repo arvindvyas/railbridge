@@ -8,7 +8,7 @@ argument-hint: "[target Rails version, e.g. 8.0]"
 
 Produce `UPGRADE_PLAN.md` in the app's root: a plan a team can follow, grounded in this app's own code, not a generic checklist.
 
-The target version is `$ARGUMENTS`. If it is empty, plan to the next minor version after the current one, and list the later hops to the latest stable release in a short "After this" section.
+The target is the Rails version the user gave. If they gave none, plan to the next minor version after the current one, and list the later hops to the latest stable release in a short "After this" section.
 
 ## 1. Read the app (do not change anything yet)
 
@@ -16,15 +16,15 @@ Collect facts, and keep the file and line for every claim the plan makes.
 
 - **Versions**: Rails and Ruby from `Gemfile.lock` (`rails (x.y.z)`, `RUBY VERSION`), `.ruby-version`, `.tool-versions`, `Dockerfile`, CI config. Note mismatches.
 - **Defaults**: `config.load_defaults` in `config/application.rb`, and whether `config/initializers/new_framework_defaults*.rb` exists (a half-finished earlier upgrade).
-- **Autoloader**: `config.autoloader = :classic` or no Zeitwerk means Rails 7.0+ is blocked until it moves to Zeitwerk. Run `bin/rails zeitwerk:check` when the app can boot.
-- **Gems**: run the `gem-blockers` skill's check (in this plugin) for the target version, or read `Gemfile.lock` for gems that pin `rails`, `railties`, `activerecord`, `activesupport`, `actionpack` or `activemodel`.
+- **Autoloader**: `config.autoloader = :classic` or no Zeitwerk means Rails 7.0+ is blocked until it moves to Zeitwerk. When the app can boot, run Rails' Zeitwerk check task.
+- **Gems**: follow the `gem-blockers` skill in this plugin for the target version, or read `Gemfile.lock` for gems that pin `rails`, `railties`, `activerecord`, `activesupport`, `actionpack` or `activemodel`.
 - **Frontend**: Sprockets, Webpacker, jsbundling, importmap, Propshaft, Vite.
 - **Tests**: what runs (`spec/` or `test/`), how big it is, whether CI is green. Without a passing suite the first phase is getting one.
-- **Deprecations**: grep `log/test.log` and recent CI output for `DEPRECATION WARNING`, and count them by message.
+- **Deprecations**: search `log/test.log` and recent CI output for `DEPRECATION WARNING`, and count them by message.
 - **Monkey patches**: `config/initializers/*` and `lib/` files that reopen Rails classes (`class ActiveRecord::Base`, `module ActionController`, `prepend`, `alias_method`). These break silently across versions.
 - **Database**: adapter and version in `config/database.yml`; check them against the target's minimums.
 
-Read `references/version-hops.md` in the `rails-upgrade-knowledge` skill of this plugin for what changes at each hop. Where you can reach the web, confirm against the official guide, https://guides.rubyonrails.org/upgrading_ruby_on_rails.html, and the release notes for the target. Say in the plan which sources you checked.
+Read `references/version-hops.md` in the `rails-upgrade-knowledge` skill of this plugin for what changes at each hop. Where you can reach the web, confirm against the official Rails upgrade guide (Upgrading Ruby on Rails, on the Rails Guides site) and the release notes for the target. Say in the plan which sources you checked.
 
 ## 2. Plan rules
 
@@ -57,8 +57,8 @@ Hops: x.y → ... Effort: S / M / L per hop, and the one or two things that driv
 ### Code changes
 - [ ] <change> — `path/file.rb:line` — why (link to guide section)
 ### Framework defaults
-- [ ] run `bin/rails app:update`, review each diff, keep this app's changes
-- [ ] turn on new_framework_defaults_x_z.rb settings one at a time: <list the ones that affect this app>
+- [ ] run the Rails update task, review each diff, keep this app's changes
+- [ ] turn on the new framework defaults one at a time: <list the ones that affect this app>
 ### Done when
 - [ ] suite green, no new deprecations, deployed, load_defaults x.z
 
