@@ -18,5 +18,8 @@
     "bundler"
   ],
   "homepage": "https://github.com/arvindvyas/railbridge",
-  "repository": "https://github.com/arvindvyas/railbridge"
+  "repository": "https://github.com/arvindvyas/railbridge",
+  "privacyPolicyUrl": "https://github.com/arvindvyas/railbridge/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/arvindvyas/railbridge/issues",
+  "documentationUrl": "https://github.com/arvindvyas/railbridge#readme"
 }
